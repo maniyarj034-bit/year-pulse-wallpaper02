@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Year Pulse v2 — Aurora</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #060818;
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    font-family: -apple-system, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+  }
+
+  /* ── AURORA BACKGROUND ── */
+  .aurora-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .aurora-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    mix-blend-mode: screen;
+    animation: auroraFloat var(--dur) ease-in-out infinite alternate;
+    opacity: 0.55;
+  }
+
+  .b1 { width: 55vw; height: 55vw; background: radial-gradient(circle, #7B2FFF, transparent 70%);
+        top: -10%; left: -15%; --dur: 9s; }
+  .b2 { width: 50vw; height: 50vw; background: radial-gradient(circle, #00E5FF, transparent 70%);
+        top: 20%; right: -15%; --dur: 11s; animation-delay: -3s; }
+  .b3 { width: 45vw; height: 45vw; background: radial-gradient(circle, #FF2D78, transparent 70%);
+        bottom: 5%; left: 10%; --dur: 13s; animation-delay: -6s; }
+  .b4 { width: 40vw; height: 40vw; background: radial-gradient(circle, #00FFB3, transparent 70%);
+        bottom: 20%; right: 5%; --dur: 10s; animation-delay: -4s; opacity: 0.35; }
+  .b5 { width: 35vw; height: 35vw; background: radial-gradient(circle, #FF9500, transparent 70%);
+        top: 45%; left: 35%; --dur: 14s; animation-delay: -8s; opacity: 0.25; }
+
+  @keyframes auroraFloat {
+    0%   { transform: translate(0, 0) scale(1); }
+    33%  { transform: translate(4vw, -5vh) scale(1.08); }
+    66%  { transform: translate(-3vw, 4vh) scale(0.95); }
+    100% { transform: translate(5vw, 2vh) scale(1.05); }
+  }
+
+  /* Dark overlay for readability */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 50% 50%, rgba(6,8,24,0.55) 0%, rgba(6,8,24,0.82) 100%);
+    z-index: 1;
+  }
+
+  /* Glass grid lines — subtle */
+  .grid-lines {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* ── CONTENT LAYER ── */
+  .wallpaper {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 32px 18px 26px;
+  }
+
+  /* ── TOP SECTION ── */
+  .top-block {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(123,47,255,0.18);
+    border: 1px solid rgba(123,47,255,0.35);
+    border-radius: 20px;
+    padding: 4px 12px;
+    margin-bottom: 10px;
+  }
+
+  .chip-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: #00FFB3;
+    box-shadow: 0 0 8px #00FFB3;
+    animation: chipBlink 1.8s ease-in-out infinite;
+  }
+
+  @keyframes chipBlink {
+    0%,100% { opacity: 1; box-shadow: 0 0 8px #00FFB3; }
+    50% { opacity: 0.4; box-shadow: 0 0 3px #00FFB3; }
+  }
+
+  .chip-text {
+    font-size: 9px;
+    font-weight: 500;
+    color: rgba(200,220,255,0.7);
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+
+  .big-date-wrap {
+    position: relative;
+    text-align: center;
+  }
+
+  .big-date {
+    font-size: 58px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    background: linear-gradient(135deg, #ffffff 0%, #C8B8FF 40%, #00E5FF 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(123,47,255,0.5));
+    animation: dateShimmer 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes dateShimmer {
+    0%   { filter: drop-shadow(0 0 18px rgba(123,47,255,0.4)); }
+    50%  { filter: drop-shadow(0 0 35px rgba(0,229,255,0.5)); }
+    100% { filter: drop-shadow(0 0 22px rgba(255,45,120,0.4)); }
+  }
+
+  .day-name {
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: rgba(200,220,255,0.5);
+    margin-top: 4px;
+  }
+
+  .time-live {
+    font-size: 28px;
+    font-weight: 200;
+    letter-spacing: 0.12em;
+    color: rgba(255,255,255,0.85);
+    margin-top: 6px;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 20px rgba(0,229,255,0.4);
+  }
+
+  /* ── STATS PILLS ── */
+  .stats-row {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    justify-content: center;
+  }
+
+  .stat-pill {
+    flex: 1;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px;
+    padding: 10px 6px;
+    text-align: center;
+    backdrop-filter: blur(10px);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .stat-pill::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+  }
+
+  .stat-pill.accent-violet { border-color: rgba(123,47,255,0.3); }
+  .stat-pill.accent-cyan   { border-color: rgba(0,229,255,0.3); }
+  .stat-pill.accent-pink   { border-color: rgba(255,45,120,0.3); }
+  .stat-pill.accent-mint   { border-color: rgba(0,255,179,0.3); }
+
+  .sp-num {
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.01em;
+  }
+
+  .accent-violet .sp-num { color: #C8A8FF; text-shadow: 0 0 12px rgba(123,47,255,0.6); }
+  .accent-cyan   .sp-num { color: #00E5FF; text-shadow: 0 0 12px rgba(0,229,255,0.6); }
+  .accent-pink   .sp-num { color: #FF6BA8; text-shadow: 0 0 12px rgba(255,45,120,0.6); }
+  .accent-mint   .sp-num { color: #00FFB3; text-shadow: 0 0 12px rgba(0,255,179,0.5); }
+
+  .sp-lbl {
+    font-size: 7.5px;
+    font-weight: 500;
+    color: rgba(200,220,255,0.35);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+
+  /* ── MONTH STRIP ── */
+  .month-strip {
+    width: 100%;
+  }
+
+  .month-row {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .m-cell {
+    border-radius: 8px;
+    padding: 6px 2px 5px;
+    text-align: center;
+    font-size: 8px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.5s ease;
+  }
+
+  .m-cell.past {
+    background: rgba(123,47,255,0.12);
+    color: rgba(180,150,255,0.6);
+    border: 1px solid rgba(123,47,255,0.2);
+  }
+
+  .m-cell.current {
+    background: rgba(123,47,255,0.22);
+    color: #C8A8FF;
+    border: 1px solid rgba(123,47,255,0.55);
+    box-shadow: 0 0 16px rgba(123,47,255,0.3), inset 0 0 10px rgba(123,47,255,0.1);
+    animation: mGlow 2.5s ease-in-out infinite;
+  }
+
+  @keyframes mGlow {
+    0%,100% { box-shadow: 0 0 12px rgba(123,47,255,0.25); }
+    50%      { box-shadow: 0 0 28px rgba(123,47,255,0.5), 0 0 50px rgba(0,229,255,0.15); }
+  }
+
+  .m-cell.future {
+    background: rgba(255,255,255,0.02);
+    color: rgba(200,220,255,0.18);
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .m-bar {
+    position: absolute;
+    bottom: 0; left: 0;
+    height: 2px;
+    border-radius: 0 0 8px 8px;
+  }
+
+  .m-cell.past .m-bar    { background: linear-gradient(90deg, #7B2FFF, #00E5FF); width: 100%; }
+  .m-cell.current .m-bar { background: linear-gradient(90deg, #7B2FFF, #FF2D78); }
+
+  /* ── DOT CANVAS ── */
+  .canvas-wrap {
+    width: 100%;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  #dotCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── BOTTOM PROGRESS ── */
+  .bottom-block {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Year progress bar — full width glowing */
+  .year-bar-wrap {
+    flex: 1;
+  }
+
+  .year-bar-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 5px;
+  }
+
+  .ybl-left {
+    font-size: 8px;
+    color: rgba(200,220,255,0.35);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+
+  .ybl-right {
+    font-size: 8px;
+    font-weight: 700;
+    color: #00FFB3;
+    letter-spacing: 0.1em;
+    text-shadow: 0 0 8px rgba(0,255,179,0.5);
+  }
+
+  .year-bar-track {
+    height: 6px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .year-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #7B2FFF, #00E5FF, #FF2D78);
+    background-size: 200% 100%;
+    animation: barShift 4s linear infinite;
+    transition: width 2s ease;
+    position: relative;
+  }
+
+  @keyframes barShift {
+    0%   { background-position: 0% 50%; }
+    100% { background-position: 200% 50%; }
+  }
+
+  .year-bar-glow {
+    position: absolute;
+    top: -2px; right: -4px;
+    width: 12px; height: 10px;
+    background: white;
+    border-radius: 50%;
+    filter: blur(4px);
+    opacity: 0.8;
+    animation: glowPulse 1.5s ease-in-out infinite;
+  }
+
+  @keyframes glowPulse {
+    0%,100% { opacity: 0.6; transform: scale(1); }
+    50%      { opacity: 1; transform: scale(1.3); }
+  }
+
+  /* Week ring */
+  .week-ring-wrap {
+    position: relative;
+    width: 62px;
+    height: 62px;
+    flex-shrink: 0;
+  }
+
+  .week-ring-wrap svg {
+    transform: rotate(-90deg);
+  }
+
+  .wring-track { fill: none; stroke: rgba(255,255,255,0.06); stroke-width: 3.5; }
+  .wring-fill  {
+    fill: none;
+    stroke: url(#wGrad);
+    stroke-width: 3.5;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 2s ease;
+  }
+
+  .wring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wring-num {
+    font-size: 14px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .wring-lbl {
+    font-size: 6.5px;
+    color: rgba(200,220,255,0.35);
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+  }
+
+</style>
+</head>
+<body>
+
+<!-- Aurora blobs -->
+<div class="aurora-layer">
+  <div class="aurora-blob b1"></div>
+  <div class="aurora-blob b2"></div>
+  <div class="aurora-blob b3"></div>
+  <div class="aurora-blob b4"></div>
+  <div class="aurora-blob b5"></div>
+</div>
+<div class="overlay"></div>
+<div class="grid-lines"></div>
+
+<div class="wallpaper">
+
+  <!-- TOP -->
+  <div class="top-block">
+    <div class="chip">
+      <div class="chip-dot"></div>
+      <span class="chip-text">Year Pulse · Live</span>
+    </div>
+    <div class="big-date-wrap">
+      <div class="big-date" id="bigDate">29 Jun</div>
+      <div class="day-name" id="dayName">Monday</div>
+      <div class="time-live" id="timeLive">00:00:00</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-pill accent-violet">
+      <div class="sp-num" id="spDoy">—</div>
+      <div class="sp-lbl">Day</div>
+    </div>
+    <div class="stat-pill accent-cyan">
+      <div class="sp-num" id="spLeft">—</div>
+      <div class="sp-lbl">Left</div>
+    </div>
+    <div class="stat-pill accent-pink">
+      <div class="sp-num" id="spWeek">—</div>
+      <div class="sp-lbl">Week</div>
+    </div>
+    <div class="stat-pill accent-mint">
+      <div class="sp-num" id="spPct">—</div>
+      <div class="sp-lbl">Done</div>
+    </div>
+  </div>
+
+  <!-- MONTHS -->
+  <div class="month-strip">
+    <div class="month-row" id="monthRow1"></div>
+    <div class="month-row" id="monthRow2"></div>
+  </div>
+
+  <!-- DOT GRID -->
+  <div class="canvas-wrap">
+    <canvas id="dotCanvas"></canvas>
+  </div>
+
+  <!-- BOTTOM -->
+  <div class="bottom-block">
+    <div class="year-bar-wrap">
+      <div class="year-bar-labels">
+        <span class="ybl-left" id="yearLabel">2026</span>
+        <span class="ybl-right" id="pctLabel">0%</span>
+      </div>
+      <div class="year-bar-track">
+        <div class="year-bar-fill" id="yearFill" style="width:0%">
+          <div class="year-bar-glow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="week-ring-wrap">
+      <svg viewBox="0 0 62 62" width="62" height="62">
+        <defs>
+          <linearGradient id="wGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%"   stop-color="#7B2FFF"/>
+            <stop offset="50%"  stop-color="#00E5FF"/>
+            <stop offset="100%" stop-color="#FF2D78"/>
+          </linearGradient>
+        </defs>
+        <circle class="wring-track" cx="31" cy="31" r="26"/>
+        <circle class="wring-fill" id="wringFill" cx="31" cy="31" r="26"
+          stroke-dasharray="163.4" stroke-dashoffset="163.4"/>
+      </svg>
+      <div class="wring-center">
+        <div class="wring-num" id="wkNum">W1</div>
+        <div class="wring-lbl">of 54</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── HELPERS ──────────────────────────────────────────────────
+const MONTHS  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DAYS    = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function isLeap(y) { return (y%4===0&&y%100!==0)||(y%400===0); }
+function daysInMonth(m,y) { return [31,isLeap(y)?29:28,31,30,31,30,31,31,30,31,30,31][m]; }
+function dayOfYear(d) { return Math.floor((d - new Date(d.getFullYear(),0,0)) / 86400000); }
+function totalDays(y) { return isLeap(y)?366:365; }
+function weekNum(d) {
+  const dc = new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day = dc.getUTCDay()||7; dc.setUTCDate(dc.getUTCDate()+4-day);
+  const ys = new Date(Date.UTC(dc.getUTCFullYear(),0,1));
+  return Math.ceil(((dc-ys)/86400000+1)/7);
+}
+
+// ── MONTH GRID ───────────────────────────────────────────────
+function buildMonths(now) {
+  const cm = now.getMonth(), cy = now.getFullYear(), cd = now.getDate();
+  ['monthRow1','monthRow2'].forEach((id,ri) => {
+    const row = document.getElementById(id);
+    row.innerHTML = '';
+    for (let mi = 0; mi < 6; mi++) {
+      const m = ri*6 + mi;
+      const cell = document.createElement('div');
+      cell.className = 'm-cell ' + (m < cm ? 'past' : m === cm ? 'current' : 'future');
+      const bar = document.createElement('div');
+      bar.className = 'm-bar';
+      if (m === cm) bar.style.width = ((cd/daysInMonth(m,cy))*100)+'%';
+      cell.appendChild(bar);
+      cell.appendChild(Object.assign(document.createElement('span'),{textContent: MONTHS[m]}));
+      row.appendChild(cell);
+    }
+  });
+}
+
+// ── DOT CANVAS ───────────────────────────────────────────────
+const canvas = document.getElementById('dotCanvas');
+const ctx    = canvas.getContext('2d');
+let   pulse  = 0;
+
+// Color stops for the aurora trail through past dots
+const TRAIL_STOPS = [
+  [123,47,255],   // violet
+  [0,229,255],    // cyan
+  [255,45,120],   // pink
+  [0,255,179],    // mint
+];
+
+function lerpColor(a, b, t) {
+  return a.map((v,i) => Math.round(v + (b[i]-v)*t));
+}
+
+function trailColor(fraction) {
+  // fraction 0→1 maps across 4 stops
+  const scaled = fraction * (TRAIL_STOPS.length-1);
+  const idx    = Math.min(Math.floor(scaled), TRAIL_STOPS.length-2);
+  const t      = scaled - idx;
+  const [r,g,b] = lerpColor(TRAIL_STOPS[idx], TRAIL_STOPS[idx+1], t);
+  return {r,g,b};
+}
+
+function drawDots(now) {
+  const doy   = dayOfYear(now);
+  const year  = now.getFullYear();
+  const total = totalDays(year);
+
+  const W = canvas.parentElement.clientWidth;
+  const H = canvas.parentElement.clientHeight;
+  canvas.width  = W;
+  canvas.height = H;
+
+  const cols   = 26;
+  const rows   = Math.ceil(total/cols);
+  const gapX   = W / cols;
+  const gapY   = H / rows;
+  const radius = Math.min(gapX, gapY) * 0.28;
+  const p      = (Math.sin(pulse)*0.5+0.5); // 0→1
+
+  ctx.clearRect(0,0,W,H);
+
+  for (let i = 0; i < total; i++) {
+    const col  = i % cols;
+    const row  = Math.floor(i/cols);
+    const x    = gapX*col + gapX/2;
+    const y    = gapY*row + gapY/2;
+    const dayN = i+1;
+
+    if (dayN < doy) {
+      // Past — aurora color trail
+      const frac = (dayN-1) / Math.max(doy-1,1);
+      const {r,g,b} = trailColor(frac);
+      const alpha = 0.4 + frac*0.45; // brighter as we get closer to today
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(${r},${g},${b},${alpha})`;
+      ctx.shadowColor = `rgba(${r},${g},${b},0.5)`;
+      ctx.shadowBlur  = 4;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+    } else if (dayN === doy) {
+      // TODAY — blazing white core with aurora corona
+      const r = radius * (1.4 + p*0.4);
+
+      // Outer ripple 2
+      ctx.beginPath();
+      ctx.arc(x, y, r*(2.8 + p*1.2), 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(123,47,255,${0.12*(1-p)})`;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      // Outer ripple 1
+      ctx.beginPath();
+      ctx.arc(x, y, r*(1.9 + p*0.8), 0, Math.PI*2);
+      ctx.strokeStyle = `rgba(0,229,255,${0.25*(1-p*0.8)})`;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Glow halo
+      const grad = ctx.createRadialGradient(x,y,0, x,y,r*2.5);
+      grad.addColorStop(0,   `rgba(255,255,255,${0.3+p*0.2})`);
+      grad.addColorStop(0.3, `rgba(123,47,255,${0.25+p*0.1})`);
+      grad.addColorStop(0.7, `rgba(0,229,255,0.1)`);
+      grad.addColorStop(1,   'transparent');
+      ctx.beginPath();
+      ctx.arc(x, y, r*2.5, 0, Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Core dot
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(255,255,255,${0.9+p*0.1})`;
+      ctx.shadowColor = '#ffffff';
+      ctx.shadowBlur  = 20*p + 8;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+    } else {
+      // Future — barely visible, slight proximity glow
+      const dist  = dayN - doy;
+      const alpha = Math.max(0.04, 0.12 - dist*0.003);
+      ctx.beginPath();
+      ctx.arc(x, y, radius*0.75, 0, Math.PI*2);
+      ctx.fillStyle = `rgba(200,210,255,${alpha})`;
+      ctx.fill();
+    }
+  }
+}
+
+// ── MAIN UPDATE ──────────────────────────────────────────────
+function update() {
+  const now  = new Date();
+  const year = now.getFullYear();
+  const doy  = dayOfYear(now);
+  const total= totalDays(year);
+  const wk   = weekNum(now);
+  const pct  = ((doy/total)*100);
+
+  // Date & time
+  const hh = String(now.getHours()).padStart(2,'0');
+  const mm = String(now.getMinutes()).padStart(2,'0');
+  const ss = String(now.getSeconds()).padStart(2,'0');
+  document.getElementById('bigDate').textContent  =
+    String(now.getDate()).padStart(2,'0') + ' ' + MONTHS[now.getMonth()];
+  document.getElementById('dayName').textContent  = DAYS[now.getDay()];
+  document.getElementById('timeLive').textContent = hh+':'+mm+':'+ss;
+
+  // Stats
+  document.getElementById('spDoy').textContent  = doy;
+  document.getElementById('spLeft').textContent = total - doy;
+  document.getElementById('spWeek').textContent = wk;
+  document.getElementById('spPct').textContent  = pct.toFixed(0)+'%';
+
+  // Year bar
+  document.getElementById('yearLabel').textContent = year;
+  document.getElementById('pctLabel').textContent  = pct.toFixed(1)+'%';
+  document.getElementById('yearFill').style.width  = pct.toFixed(2)+'%';
+
+  // Week ring
+  const wkPct = wk/54;
+  const circ  = 163.4;
+  document.getElementById('wringFill').style.strokeDashoffset = circ*(1-wkPct);
+  document.getElementById('wkNum').textContent = 'W'+wk;
+
+  // Months
+  buildMonths(now);
+}
+
+// ── LOOP ─────────────────────────────────────────────────────
+let lastDot  = 0, lastFull = 0;
+
+function loop(ts) {
+  pulse += 0.045;
+
+  if (ts - lastDot > 40) {
+    drawDots(new Date());
+    lastDot = ts;
+  }
+  if (ts - lastFull > 1000) {
+    update();
+    lastFull = ts;
+  }
+  requestAnimationFrame(loop);
+}
+
+update();
+requestAnimationFrame(loop);
+window.addEventListener('resize', () => drawDots(new Date()));
+</script>
+</body>
+</html>
